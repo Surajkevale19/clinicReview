@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share Your Experience</title>
+  <style>
+    /* =========================================================================
+       Design Tokens & Base Theme (Warm, Calm, Trustworthy Palette)
+       ========================================================================= */
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-pill: #ffffff;
+      --bg-pill-hover: #eef2f6;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1a73e8;
+      --accent-hover: #1557b0;
+      --accent-soft: #e8f0fe;
+      --emerald: #0f766e;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --gold: #f59e0b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.09), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --shadow-toast: 0 18px 40px -12px rgba(15, 23, 42, 0.24);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 36px;
+    }
+
+    /* =========================================================================
+       Layout Container
+       ========================================================================= */
+    .shell {
+      width: 100%;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    /* Compact Header */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 4.5vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .header p {
+      margin: 0 auto;
+      max-width: 460px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       Filter Pills & Length Selector
+       ========================================================================= */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .pill:hover {
+      background: var(--bg-pill-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pill:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .pill.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .length-bar {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .length-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .length-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .length-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .length-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================================
+       Main Single Review Card
+       ========================================================================= */
+    .review-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px 22px 20px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
+      position: relative;
+    }
+
+    @media (min-width: 480px) {
+      .review-card {
+        padding: 26px 28px 22px;
+      }
+    }
+
+    .review-card.clickable:hover {
+      border-color: var(--accent);
+    }
+
+    .review-card.copied-flash {
+      border-color: var(--emerald-border);
+      background: linear-gradient(180deg, #ffffff 0%, var(--emerald-soft) 100%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stars-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--gold);
+    }
+
+    .card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .focus-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .edit-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .edit-toggle:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .edit-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .edit-toggle.editing {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Review Text Area (Display & Inline Edit) */
+    .review-body {
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .review-body.fade-out {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .review-text {
+      margin: 0;
+      font-size: clamp(1.03rem, 2.8vw, 1.15rem);
+      line-height: 1.65;
+      color: var(--text-primary);
+      font-weight: 400;
+      letter-spacing: -0.005em;
+      white-space: pre-wrap;
+    }
+
+    .review-textarea {
+      width: 100%;
+      min-height: 124px;
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 1.03rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: #fafcff;
+      resize: vertical;
+      outline: none;
+      display: none;
+    }
+
+    .review-textarea:focus {
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .card-meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .tap-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* =========================================================================
+       Primary & Secondary Action Buttons
+       ========================================================================= */
+    .actions {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .actions {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      min-height: 50px;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 6px 16px rgba(26, 115, 232, 0.28);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* =========================================================================
+       Utility Row (Auto-redirect Toggle, Copy Only, Direct Link)
+       ========================================================================= */
+    .utility-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      padding: 0 4px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-input:checked + .toggle-track {
+      background: var(--accent);
+    }
+
+    .toggle-input:checked + .toggle-track::after {
+      transform: translateX(16px);
+    }
+
+    .toggle-input:focus-visible + .toggle-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .utility-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .text-btn {
+      appearance: none;
+      border: none;
+      background: none;
+      padding: 2px 0;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-decoration: none;
+      border-bottom: 1px dashed transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .text-btn:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .text-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    /* =========================================================================
+       Floating Copy & Redirect Toast
+       ========================================================================= */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(140%);
+      width: calc(100% - 32px);
+      max-width: 480px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .toast-wrap.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast {
+      background: var(--text-primary);
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-toast);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toast-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .toast-check {
+      color: #4ade80;
+      flex-shrink: 0;
+    }
+
+    .toast-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast-link {
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .toast-link:hover {
+      background: var(--accent-hover);
+    }
+
+    .toast-cancel {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .toast-cancel:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <!-- Compact Header -->
+    <header class="header">
+      <h1>Share Your Experience</h1>
+      <p>Tap the review to copy it and head straight to Google Maps, or generate another option.</p>
+    </header>
+
+    <!-- Focus Filter Pills & Length Selector -->
+    <section class="controls" aria-label="Review options">
+      <div id="focusPills" class="pill-row" role="group" aria-label="Review focus">
+        <button type="button" class="pill active" data-focus="Any">Any</button>
+        <button type="button" class="pill" data-focus="Service & Staff">Service &amp; Staff</button>
+        <button type="button" class="pill" data-focus="Quality">Quality</button>
+        <button type="button" class="pill" data-focus="Quick & Smooth">Quick &amp; Smooth</button>
+        <button type="button" class="pill" data-focus="Honest Pricing">Honest Pricing</button>
+        <button type="button" class="pill" data-focus="Friendly Vibe">Friendly Vibe</button>
+      </div>
+
+      <div class="length-bar" role="group" aria-label="Review length">
+        <button type="button" class="length-btn active" data-length="any">2–5 lines</button>
+        <button type="button" class="length-btn" data-length="short">Short (2–3)</button>
+        <button type="button" class="length-btn" data-length="full">Full (4–5)</button>
+      </div>
+    </section>
+
+    <!-- Single Elevated Review Card -->
+    <article id="reviewCard" class="review-card clickable" aria-live="polite">
+      <div class="card-header">
+        <div class="stars-wrap" aria-label="5 out of 5 stars">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+
+        <div class="card-header-right">
+          <span id="focusTag" class="focus-tag">General</span>
+          <button id="editBtn" type="button" class="edit-toggle" aria-label="Edit review wording">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span id="editBtnLabel">Edit</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="reviewBody" class="review-body" role="button" tabindex="0" aria-label="Tap to copy review and open Google Maps">
+        <p id="reviewText" class="review-text"></p>
+      </div>
+
+      <textarea id="reviewTextarea" class="review-textarea" aria-label="Customize your review text"></textarea>
+
+      <div class="card-meta">
+        <span id="sentenceMeta">3 lines</span>
+        <span class="tap-hint" id="tapHint">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Tap card to copy
+        </span>
+      </div>
+    </article>
+
+    <!-- Primary Action Buttons -->
+    <div class="actions">
+      <button id="copyRedirectBtn" type="button" class="btn btn-primary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy &amp; Go to Google Review
+      </button>
+
+      <button id="generateBtn" type="button" class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Generate New Review
+      </button>
+    </div>
+
+    <!-- Utility Row -->
+    <div class="utility-row">
+      <label class="toggle-label" for="autoRedirectToggle">
+        <input id="autoRedirectToggle" type="checkbox" class="toggle-input" checked />
+        <span class="toggle-track" aria-hidden="true"></span>
+        <span>Auto-redirect to Google Maps</span>
+      </label>
+
+      <div class="utility-links">
+        <button id="copyOnlyBtn" type="button" class="text-btn">Copy Only</button>
+        <a href="https://g.page/r/CTtI60Bo7zo-EBM/review" class="text-btn">Open Google Maps directly</a>
+      </div>
+    </div>
+
+    <!-- Subtle Footer -->
+    <footer class="footer">
+      Feel free to edit any line so it matches your actual visit.
+      Press <span class="kbd">R</span> or <span class="kbd">Space</span> for a new suggestion.
+    </footer>
+  </main>
+
+  <!-- Floating Toast Notification -->
+  <div id="toastWrap" class="toast-wrap" role="status" aria-live="polite">
+    <div class="toast">
+      <div class="toast-msg">
+        <svg class="toast-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="toastText">Copied! Opening Google Maps in 1.2s...</span>
+      </div>
+      <div class="toast-actions">
+        <a id="toastOpenNow" href="https://g.page/r/CTtI60Bo7zo-EBM/review" class="toast-link">Open Now</a>
+        <button id="toastCancelBtn" type="button" class="toast-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var REVIEW_URL = 'https://g.page/r/CTtI60Bo7zo-EBM/review';
+      var REDIRECT_DELAY_MS = 1200;
+      var STORAGE_KEY_SENTENCES = 'sye_recent_sentences_v1';
+      var STORAGE_KEY_FINGERPRINTS = 'sye_recent_fingerprints_v1';
+      var STORAGE_KEY_ARCHETYPES = 'sye_recent_archetypes_v1';
+      var MAX_RECENT_SENTENCES = 42;
+      var MAX_RECENT_FINGERPRINTS = 60;
+      var MAX_RECENT_ARCHETYPES = 3;
+
+      // =======================================================================
+      // Safe Storage Wrapper (graceful in-memory fallback if blocked)
+      // =======================================================================
+      var memStore = {};
+      function loadList(key) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          if (!raw) return memStore[key] || [];
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return memStore[key] || [];
+        }
+      }
+
+      function saveList(key, arr, maxLen) {
+        var trimmed = arr.slice(-maxLen);
+        memStore[key] = trimmed;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(trimmed));
+        } catch (e) {
+          // Ignore quota or privacy errors
+        }
+      }
+
+      // =======================================================================
+      // Human-Sounding Sentence Banks (Zero AI clichés, zero brackets)
+      // Every item has: id, text, tags (semantic deduplication), focuses
+      // =======================================================================
+      var BANK = {
+        openFirst: [
+          { id: 'of1', text: "Stopped in for the first time earlier this week and I'm glad I did.", tags: ['first_visit'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'of2', text: "Tried this place for the first time yesterday and left pretty happy with how it went.", tags: ['first_visit'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'of3', text: "Wasn't sure what to expect on my first visit, honestly.", tags: ['first_visit', 'surprise'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'of4', text: "Finally got around to visiting after meaning to for a while.", tags: ['first_visit'], focuses: ['Any'] },
+          { id: 'of5', text: "First time here and it was a lot easier than I thought it'd be.", tags: ['first_visit', 'ease'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'of6', text: "Dropped by for the first time today just to check things out.", tags: ['first_visit'], focuses: ['Any'] },
+          { id: 'of7', text: "I'd never been here before, so I went in with pretty average expectations.", tags: ['first_visit', 'surprise'], focuses: ['Any'] },
+          { id: 'of8', text: "Swung by earlier this week as a first-time customer.", tags: ['first_visit'], focuses: ['Any', 'Service & Staff'] }
+        ],
+
+        openReturn: [
+          { id: 'or1', text: "I've been back here a few times now and it's stayed consistently good.", tags: ['return', 'consistency'], focuses: ['Any', 'Quality'] },
+          { id: 'or2', text: "Second time coming back and I'm still really happy with how they do things.", tags: ['return'], focuses: ['Any', 'Service & Staff'] },
+          { id: 'or3', text: "Came back again recently—same calm, reliable experience as before.", tags: ['return', 'consistency'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'or4', text: "This isn't my first visit, and they haven't let me down yet.", tags: ['return', 'consistency'], focuses: ['Any', 'Quality'] },
+          { id: 'or5', text: "Always a relief when a place stays just as good on the third visit as the first.", tags: ['return', 'consistency'], focuses: ['Any', 'Quality'] },
+          { id: 'or6', text: "Ended up coming back here after a good experience a while back.", tags: ['return'], focuses: ['Any'] },
+          { id: 'or7', text: "Been here a handful of times over the last few months.", tags: ['return'], focuses: ['Any'] }
+        ],
+
+        openFriend: [
+          { id: 'fr1', text: "A friend told me to give this place a try, and they were right.", tags: ['referral'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'fr2', text: "Came here on a coworker's recommendation and I'm glad I listened.", tags: ['referral'], focuses: ['Any', 'Service & Staff'] },
+          { id: 'fr3', text: "Someone in my family suggested coming here instead of my usual spot.", tags: ['referral'], focuses: ['Any', 'Quality'] },
+          { id: 'fr4', text: "Heard good things from a neighbor and finally stopped by to see for myself.", tags: ['referral'], focuses: ['Any'] },
+          { id: 'fr5', text: "Went here because a couple of friends mentioned it was straightforward and fair.", tags: ['referral', 'ease'], focuses: ['Any', 'Honest Pricing'] },
+          { id: 'fr6', text: "A friend recommended this place a few weeks ago and I finally made it in.", tags: ['referral'], focuses: ['Any'] }
+        ],
+
+        openQuick: [
+          { id: 'oq1', text: "Stopped in earlier this week and didn't expect things to be sorted so quickly.", tags: ['speed', 'surprise'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'oq2', text: "Honestly just a really easy place to deal with.", tags: ['ease'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'oq3', text: "No hassle at all from the moment I walked in.", tags: ['ease'], focuses: ['Any', 'Quick & Smooth', 'Friendly Vibe'] },
+          { id: 'oq4', text: "Was a little tight on time today, so I appreciated how smoothly things moved.", tags: ['speed', 'ease'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'oq5', text: "In and out faster than I figured I would be.", tags: ['speed'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'oq6', text: "Everything went pretty smoothly today without any weird delays.", tags: ['speed', 'ease'], focuses: ['Any', 'Quick & Smooth'] }
+        ],
+
+        openRecFirst: [
+          { id: 'rf1', text: "Would definitely recommend this place if you're looking for something reliable.", tags: ['recommend'], focuses: ['Any', 'Quality'] },
+          { id: 'rf2', text: "If you just want things handled properly without any drama, this is a solid spot.", tags: ['recommend', 'ease'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'rf3', text: "Easy recommendation from me after my visit earlier this week.", tags: ['recommend'], focuses: ['Any'] },
+          { id: 'rf4', text: "Honestly worth stopping by if you haven't been here yet.", tags: ['recommend'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'rf5', text: "Happy to put in a good word for these folks.", tags: ['recommend', 'staff'], focuses: ['Any', 'Service & Staff'] }
+        ],
+
+        staff: [
+          { id: 'st1', text: "Everyone I spoke with was polite and actually seemed to listen.", tags: ['staff', 'communication'], focuses: ['Any', 'Service & Staff', 'Friendly Vibe'] },
+          { id: 'st2', text: "The staff was patient with my questions and didn't rush me at all.", tags: ['staff', 'ease'], focuses: ['Any', 'Service & Staff'] },
+          { id: 'st3', text: "Everyone seemed to actually know what they were doing, which makes a big difference.", tags: ['staff', 'competence'], focuses: ['Any', 'Service & Staff', 'Quality'] },
+          { id: 'st4', text: "They kept me in the loop instead of leaving me guessing.", tags: ['communication'], focuses: ['Any', 'Service & Staff', 'Quick & Smooth'] },
+          { id: 'st5', text: "Friendly people without being overly pushy or scripted.", tags: ['staff', 'honesty'], focuses: ['Any', 'Service & Staff', 'Friendly Vibe'] },
+          { id: 'st6', text: "You can tell the people working here actually care about doing a decent job.", tags: ['staff', 'quality'], focuses: ['Any', 'Service & Staff', 'Quality'] },
+          { id: 'st7', text: "Someone greeted me right away and helped me figure out what I needed.", tags: ['staff', 'welcome'], focuses: ['Any', 'Service & Staff', 'Friendly Vibe'] },
+          { id: 'st8', text: "I appreciated how straightforward and honest they were about everything.", tags: ['honesty', 'communication'], focuses: ['Any', 'Service & Staff', 'Honest Pricing'] },
+          { id: 'st9', text: "Nobody tried to upsell me on stuff I didn't ask for.", tags: ['honesty', 'pricing'], focuses: ['Any', 'Honest Pricing', 'Service & Staff'] },
+          { id: 'st10', text: "Very calm, down-to-earth staff who were easy to talk to.", tags: ['staff', 'vibe'], focuses: ['Any', 'Friendly Vibe', 'Service & Staff'] }
+        ],
+
+        quality: [
+          { id: 'ql1', text: "They paid attention to the small details instead of rushing through it.", tags: ['quality', 'care'], focuses: ['Any', 'Quality'] },
+          { id: 'ql2', text: "Everything turned out just the way it was supposed to.", tags: ['quality'], focuses: ['Any', 'Quality', 'Quick & Smooth'] },
+          { id: 'ql3', text: "The quality was noticeably better than what I've run into elsewhere lately.", tags: ['quality'], focuses: ['Any', 'Quality'] },
+          { id: 'ql4', text: "You can tell they don't cut corners on the basics.", tags: ['quality', 'honesty'], focuses: ['Any', 'Quality'] },
+          { id: 'ql5', text: "Solid work all around—nothing felt sloppy or half-done.", tags: ['quality'], focuses: ['Any', 'Quality'] },
+          { id: 'ql6', text: "I checked everything over afterward and couldn't find a single issue.", tags: ['quality'], focuses: ['Any', 'Quality'] },
+          { id: 'ql7', text: "Everything was done right the first time, so I didn't have to follow up.", tags: ['quality', 'ease'], focuses: ['Any', 'Quality', 'Quick & Smooth'] },
+          { id: 'ql8', text: "Consistent, careful work that holds up nicely.", tags: ['quality', 'consistency'], focuses: ['Any', 'Quality'] }
+        ],
+
+        timing: [
+          { id: 'tm1', text: "Everything was ready right when they said it would be.", tags: ['speed', 'reliability'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'tm2', text: "Hardly had to wait at all, which I really appreciated.", tags: ['speed'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'tm3', text: "They handled it quicker than I expected without cutting corners.", tags: ['speed', 'quality'], focuses: ['Any', 'Quick & Smooth', 'Quality'] },
+          { id: 'tm4', text: "Pretty organized setup—things moved along steadily the whole time.", tags: ['ease', 'speed'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'tm5', text: "No sitting around wondering how much longer it'd take.", tags: ['speed', 'communication'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'tm6', text: "Got everything taken care of in one go.", tags: ['ease', 'speed'], focuses: ['Any', 'Quick & Smooth'] }
+        ],
+
+        pricing: [
+          { id: 'pr1', text: "Pricing felt fair and they were upfront about it before getting started.", tags: ['pricing', 'honesty'], focuses: ['Any', 'Honest Pricing'] },
+          { id: 'pr2', text: "No surprise charges at the end, which is always a plus.", tags: ['pricing', 'honesty'], focuses: ['Any', 'Honest Pricing'] },
+          { id: 'pr3', text: "Reasonably priced for the amount of care they put in.", tags: ['pricing', 'quality'], focuses: ['Any', 'Honest Pricing', 'Quality'] },
+          { id: 'pr4', text: "Felt like good value without having to overpay.", tags: ['pricing'], focuses: ['Any', 'Honest Pricing'] },
+          { id: 'pr5', text: "The cost matched what I was quoted—simple and transparent.", tags: ['pricing', 'honesty'], focuses: ['Any', 'Honest Pricing'] },
+          { id: 'pr6', text: "Fair rates and zero pressure to spend extra.", tags: ['pricing', 'ease'], focuses: ['Any', 'Honest Pricing', 'Friendly Vibe'] },
+          { id: 'pr7', text: "Everything was priced sensibly, especially compared to a few nearby options.", tags: ['pricing'], focuses: ['Any', 'Honest Pricing'] }
+        ],
+
+        vibe: [
+          { id: 'vb1', text: "The whole place was clean and felt pretty relaxed.", tags: ['vibe', 'cleanliness'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'vb2', text: "Neat, comfortable space that didn't feel chaotic at all.", tags: ['vibe', 'cleanliness'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'vb3', text: "Just a calm, welcoming atmosphere the moment you walk in.", tags: ['vibe', 'welcome'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'vb4', text: "Nice and tidy inside, easy to get comfortable while waiting.", tags: ['vibe', 'cleanliness'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'vb5', text: "Good energy overall—low stress and easy to be around.", tags: ['vibe', 'ease'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'vb6', text: "Well-kept spot that feels properly looked after.", tags: ['cleanliness'], focuses: ['Any', 'Friendly Vibe', 'Quality'] }
+        ],
+
+        contrast: [
+          { id: 'ct1', text: "I usually brace myself for a headache with this kind of thing, so it was nice that it wasn't.", tags: ['surprise', 'ease'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'ct2', text: "No runaround, no awkward wait, just straightforward help.", tags: ['ease', 'speed'], focuses: ['Any', 'Quick & Smooth', 'Service & Staff'] },
+          { id: 'ct3', text: "No pressure, fair pricing, and everyone seemed comfortable helping out.", tags: ['pricing', 'staff', 'ease'], focuses: ['Any', 'Honest Pricing', 'Service & Staff'] },
+          { id: 'ct4', text: "It's refreshing when a place just does what it says it'll do.", tags: ['reliability', 'honesty'], focuses: ['Any', 'Quality'] },
+          { id: 'ct5', text: "Pleasantly surprised by how laid-back and organized everything felt.", tags: ['surprise', 'vibe'], focuses: ['Any', 'Friendly Vibe', 'Quick & Smooth'] }
+        ],
+
+        closings: [
+          { id: 'cl1', text: "I'd definitely come back again.", tags: ['return'], focuses: ['Any'] },
+          { id: 'cl2', text: "Will keep them in mind for next time.", tags: ['return'], focuses: ['Any'] },
+          { id: 'cl3', text: "Left feeling like my time was well spent.", tags: ['satisfaction'], focuses: ['Any', 'Quick & Smooth'] },
+          { id: 'cl4', text: "Glad I ended up going here.", tags: ['satisfaction'], focuses: ['Any'] },
+          { id: 'cl5', text: "Wouldn't hesitate to suggest them to a friend.", tags: ['recommend'], focuses: ['Any', 'Friendly Vibe'] },
+          { id: 'cl6', text: "Hard to ask for much more than that.", tags: ['satisfaction'], focuses: ['Any'] },
+          { id: 'cl7', text: "Overall, a really good experience.", tags: ['satisfaction'], focuses: ['Any'] },
+          { id: 'cl8', text: "I'll be back the next time I need to stop by.", tags: ['return'], focuses: ['Any'] },
+          { id: 'cl9', text: "Definitely earned a repeat visit from me.", tags: ['return'], focuses: ['Any', 'Quality'] },
+          { id: 'cl10', text: "Appreciate the team making it so easy.", tags: ['staff', 'ease'], focuses: ['Any', 'Service & Staff'] }
+        ],
+
+        // Occasional casual exclamation versions (used at most ~25% of the time, max 1 per review)
+        closingsCasualExclaim: [
+          { id: 'ce1', text: "I'll definitely be back!", tags: ['return'], focuses: ['Any'] },
+          { id: 'ce2', text: "Glad I gave this place a shot!", tags: ['satisfaction'], focuses: ['Any'] },
+          { id: 'ce3', text: "Thanks again to the team!", tags: ['staff'], focuses: ['Any', 'Service & Staff'] },
+          { id: 'ce4', text: "Really happy with how it turned out!", tags: ['satisfaction', 'quality'], focuses: ['Any', 'Quality'] }
+        ]
+      };
+
+      // =======================================================================
+      // 10 Distinct Structural Archetypes
+      // Each archetype defines which sentence slots to pull from & target length
+      // =======================================================================
+      var ARCHETYPES = [
+        { id: 'first_time', name: 'First-time visit', slots: ['openFirst', 'staff', 'quality', 'closings'] },
+        { id: 'return_note', name: 'Returning customer', slots: ['openReturn', 'quality', 'timing', 'closings'] },
+        { id: 'quick_straight', name: 'Quick & straightforward', slots: ['openQuick', 'timing', 'pricing'] },
+        { id: 'friend_rec', name: 'Friend recommendation', slots: ['openFriend', 'staff', 'vibe', 'closings'] },
+        { id: 'contrast_easy', name: 'Pleasantly surprised', slots: ['contrast', 'staff', 'pricing', 'closings'] },
+        { id: 'staff_first', name: 'Staff-first note', slots: ['staff', 'timing', 'closings'] },
+        { id: 'quality_value', name: 'Quality & value', slots: ['quality', 'pricing', 'vibe', 'closings'] },
+        { id: 'calm_two_liner', name: 'Calm 2-liner', slots: ['openQuick', 'closings'] },
+        { id: 'detail_five_line', name: 'Detail-rich reflection', slots: ['openFirst', 'vibe', 'staff', 'quality', 'pricing'] },
+        { id: 'rec_first', name: 'Recommendation first', slots: ['openRecFirst', 'quality', 'staff', 'timing'] }
+      ];
+
+      // =======================================================================
+      // App State
+      // =======================================================================
+      var currentFocus = 'Any';
+      var currentLength = 'any'; // 'any' (2-5), 'short' (2-3), 'full' (4-5)
+      var currentReviewText = '';
+      var isEditing = false;
+      var redirectTimer = null;
+      var countdownInterval = null;
+      var copyFlashTimer = null;
+
+      // DOM Elements
+      var els = {
+        focusPills: document.querySelectorAll('#focusPills .pill'),
+        lengthBtns: document.querySelectorAll('.length-btn'),
+        reviewCard: document.getElementById('reviewCard'),
+        focusTag: document.getElementById('focusTag'),
+        editBtn: document.getElementById('editBtn'),
+        editBtnLabel: document.getElementById('editBtnLabel'),
+        reviewBody: document.getElementById('reviewBody'),
+        reviewText: document.getElementById('reviewText'),
+        reviewTextarea: document.getElementById('reviewTextarea'),
+        sentenceMeta: document.getElementById('sentenceMeta'),
+        tapHint: document.getElementById('tapHint'),
+        copyRedirectBtn: document.getElementById('copyRedirectBtn'),
+        generateBtn: document.getElementById('generateBtn'),
+        autoRedirectToggle: document.getElementById('autoRedirectToggle'),
+        copyOnlyBtn: document.getElementById('copyOnlyBtn'),
+        toastWrap: document.getElementById('toastWrap'),
+        toastText: document.getElementById('toastText'),
+        toastOpenNow: document.getElementById('toastOpenNow'),
+        toastCancelBtn: document.getElementById('toastCancelBtn')
+      };
+
+      // =======================================================================
+      // Review Generation Engine (Tag Dedup + Anti-Repetition + Tone Rules)
+      // =======================================================================
+      function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function pickCandidate(slotKey, usedTags, recentSentenceIds, focus) {
+        var pool = BANK[slotKey];
+        if (!pool || !pool.length) return null;
+
+        // Priority 1: matches focus, no tag overlap, not recently used
+        var filtered = pool.filter(function (item) {
+          var noTagOverlap = item.tags.every(function (t) { return !usedTags.has(t); });
+          var matchesFocus = focus === 'Any' || item.focuses.indexOf(focus) !== -1;
+          var notRecent = recentSentenceIds.indexOf(item.id) === -1;
+          return noTagOverlap && matchesFocus && notRecent;
+        });
+
+        // Priority 2: no tag overlap, not recently used
+        if (!filtered.length) {
+          filtered = pool.filter(function (item) {
+            var noTagOverlap = item.tags.every(function (t) { return !usedTags.has(t); });
+            var notRecent = recentSentenceIds.indexOf(item.id) === -1;
+            return noTagOverlap && notRecent;
+          });
+        }
+
+        // Priority 3: no tag overlap
+        if (!filtered.length) {
+          filtered = pool.filter(function (item) {
+            return item.tags.every(function (t) { return !usedTags.has(t); });
+          });
+        }
+
+        // Fallback: any item
+        if (!filtered.length) {
+          filtered = pool;
+        }
+
+        return randomItem(filtered);
+      }
+
+      function generateSingleReview() {
+        var recentSentences = loadList(STORAGE_KEY_SENTENCES);
+        var recentFingerprints = loadList(STORAGE_KEY_FINGERPRINTS);
+        var recentArchetypes = loadList(STORAGE_KEY_ARCHETYPES);
+
+        // Filter archetypes by requested length
+        var candidateArchetypes = ARCHETYPES.filter(function (a) {
+          if (currentLength === 'short') return a.slots.length <= 3;
+          if (currentLength === 'full') return a.slots.length >= 4;
+          return true;
+        });
+
+        // Avoid repeating last few archetypes
+        var freshArchetypes = candidateArchetypes.filter(function (a) {
+          return recentArchetypes.indexOf(a.id) === -1;
+        });
+        if (!freshArchetypes.length) freshArchetypes = candidateArchetypes;
+
+        var chosenText = '';
+        var chosenIds = [];
+        var chosenArchetype = null;
+        var chosenLineCount = 0;
+
+        for (var attempt = 0; attempt < 25; attempt++) {
+          var arch = randomItem(freshArchetypes);
+          var slots = arch.slots.slice();
+
+          // Slightly vary optional slot count for 'any' or 'short'/'full'
+          if (currentLength === 'short' && slots.length > 3) {
+            slots = slots.slice(0, 3);
+          } else if (currentLength === 'full' && slots.length < 4) {
+            slots.push('closings');
+          }
+
+          // ~25% chance to use a casual single exclamation closing if last slot is closings
+          var lastIdx = slots.length - 1;
+          var useCasualExclaim = Math.random() < 0.25 && slots[lastIdx] === 'closings';
+          if (useCasualExclaim) {
+            slots[lastIdx] = 'closingsCasualExclaim';
+          }
+
+          // Ensure focus appears prominently by swapping in a matching slot when needed
+          if (currentFocus === 'Service & Staff' && slots.indexOf('staff') === -1) {
+            slots[Math.min(1, slots.length - 1)] = 'staff';
+          } else if (currentFocus === 'Quality' && slots.indexOf('quality') === -1) {
+            slots[Math.min(1, slots.length - 1)] = 'quality';
+          } else if (currentFocus === 'Quick & Smooth' && slots.indexOf('timing') === -1) {
+            slots[Math.min(1, slots.length - 1)] = 'timing';
+          } else if (currentFocus === 'Honest Pricing' && slots.indexOf('pricing') === -1) {
+            slots[Math.min(1, slots.length - 1)] = 'pricing';
+          } else if (currentFocus === 'Friendly Vibe' && slots.indexOf('vibe') === -1) {
+            slots[Math.min(1, slots.length - 1)] = 'vibe';
+          }
+
+          var usedTags = new Set();
+          var sentences = [];
+          var ids = [];
+          var exclaimCount = 0;
+
+          for (var i = 0; i < slots.length; i++) {
+            var picked = pickCandidate(slots[i], usedTags, recentSentences.concat(ids), currentFocus);
+            if (!picked) continue;
+
+            var txt = picked.text;
+            // Enforce at most 1 exclamation mark per review
+            if (txt.indexOf('!') !== -1) {
+              if (exclaimCount >= 1) {
+                txt = txt.replace(/!/g, '.');
+              } else {
+                exclaimCount++;
+              }
+            }
+
+            sentences.push(txt);
+            ids.push(picked.id);
+            picked.tags.forEach(function (t) { usedTags.add(t); });
+          }
+
+          // Strictly 2 to 5 sentences
+          if (sentences.length < 2) {
+            var extra = pickCandidate('closings', usedTags, recentSentences.concat(ids), 'Any');
+            if (extra) {
+              sentences.push(extra.text);
+              ids.push(extra.id);
+            }
+          } else if (sentences.length > 5) {
+            sentences = sentences.slice(0, 5);
+            ids = ids.slice(0, 5);
+          }
+
+          var fingerprint = ids.join('-');
+          if (recentFingerprints.indexOf(fingerprint) === -1 || attempt === 24) {
+            chosenText = sentences.join(' ');
+            chosenIds = ids;
+            chosenArchetype = arch;
+            chosenLineCount = sentences.length;
+            break;
+          }
+        }
+
+        // Save anti-repetition memory
+        saveList(STORAGE_KEY_SENTENCES, recentSentences.concat(chosenIds), MAX_RECENT_SENTENCES);
+        saveList(STORAGE_KEY_FINGERPRINTS, recentFingerprints.concat([chosenIds.join('-')]), MAX_RECENT_FINGERPRINTS);
+        if (chosenArchetype) {
+          saveList(STORAGE_KEY_ARCHETYPES, recentArchetypes.concat([chosenArchetype.id]), MAX_RECENT_ARCHETYPES);
+        }
+
+        return {
+          text: chosenText,
+          lineCount: chosenLineCount,
+          focusLabel: currentFocus === 'Any' ? (chosenArchetype ? chosenArchetype.name : 'General') : currentFocus
+        };
+      }
+
+      // =======================================================================
+      // Render & Smooth Transition
+      // =======================================================================
+      function displayNewReview(animate) {
+        if (isEditing) {
+          exitEditMode(false);
+        }
+
+        var result = generateSingleReview();
+        currentReviewText = result.text;
+
+        if (animate) {
+          els.reviewBody.classList.add('fade-out');
+          setTimeout(function () {
+            els.reviewText.textContent = currentReviewText;
+            els.reviewTextarea.value = currentReviewText;
+            els.focusTag.textContent = result.focusLabel;
+            els.sentenceMeta.textContent = result.lineCount + (result.lineCount === 1 ? ' sentence' : ' sentences');
+            els.reviewBody.classList.remove('fade-out');
+          }, 150);
+        } else {
+          els.reviewText.textContent = currentReviewText;
+          els.reviewTextarea.value = currentReviewText;
+          els.focusTag.textContent = result.focusLabel;
+          els.sentenceMeta.textContent = result.lineCount + (result.lineCount === 1 ? ' sentence' : ' sentences');
+        }
+      }
+
+      // =======================================================================
+      // Inline Edit Toggle
+      // =======================================================================
+      function enterEditMode() {
+        isEditing = true;
+        els.reviewTextarea.value = currentReviewText;
+        els.reviewBody.style.display = 'none';
+        els.reviewTextarea.style.display = 'block';
+        els.reviewCard.classList.remove('clickable');
+        els.editBtn.classList.add('editing');
+        els.editBtnLabel.textContent = 'Done';
+        els.tapHint.textContent = 'Editing mode';
+        els.reviewTextarea.focus();
+        els.reviewTextarea.setSelectionRange(els.reviewTextarea.value.length, els.reviewTextarea.value.length);
+      }
+
+      function exitEditMode(saveChanges) {
+        if (saveChanges) {
+          var edited = els.reviewTextarea.value.trim();
+          if (edited) {
+            currentReviewText = edited;
+            els.reviewText.textContent = currentReviewText;
+            var approxSentences = currentReviewText.split(/[.!?]+/).filter(function (s) { return s.trim().length > 0; }).length;
+            els.sentenceMeta.textContent = (approxSentences || 1) + (approxSentences === 1 ? ' sentence' : ' sentences');
+          }
+        }
+        isEditing = false;
+        els.reviewTextarea.style.display = 'none';
+        els.reviewBody.style.display = 'block';
+        els.reviewCard.classList.add('clickable');
+        els.editBtn.classList.remove('editing');
+        els.editBtnLabel.textContent = 'Edit';
+        els.tapHint.innerHTML =
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Tap card to copy';
+      }
+
+      els.editBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (isEditing) {
+          exitEditMode(true);
+        } else {
+          enterEditMode();
+        }
+      });
+
+      els.reviewTextarea.addEventListener('input', function () {
+        currentReviewText = els.reviewTextarea.value;
+      });
+
+      // =======================================================================
+      // Reliable Clipboard Copy (Clipboard API + hidden textarea fallback)
+      // =======================================================================
+      function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          success = false;
+        }
+        document.body.removeChild(ta);
+        return success;
+      }
+
+      function clearRedirectTimers() {
+        if (redirectTimer) {
+          clearTimeout(redirectTimer);
+          redirectTimer = null;
+        }
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }
+
+      function triggerCopy(shouldRedirect) {
+        var textToCopy = (isEditing ? els.reviewTextarea.value : currentReviewText).trim();
+        if (!textToCopy) return;
+
+        if (isEditing) {
+          exitEditMode(true);
+        }
+
+        clearRedirectTimers();
+        if (copyFlashTimer) {
+          clearTimeout(copyFlashTimer);
+          copyFlashTimer = null;
+        }
+
+        copyToClipboard(textToCopy).finally(function () {
+          els.reviewCard.classList.add('copied-flash');
+          copyFlashTimer = setTimeout(function () {
+            els.reviewCard.classList.remove('copied-flash');
+          }, 1600);
+
+          if (shouldRedirect) {
+            var remainingMs = REDIRECT_DELAY_MS;
+            els.toastText.textContent = 'Copied! Opening Google Maps in ' + (remainingMs / 1000).toFixed(1) + 's...';
+            els.toastOpenNow.style.display = 'inline-block';
+            els.toastCancelBtn.textContent = 'Cancel';
+            els.toastWrap.classList.add('visible');
+
+            countdownInterval = setInterval(function () {
+              remainingMs = Math.max(0, remainingMs - 100);
+              if (remainingMs > 0) {
+                els.toastText.textContent = 'Copied! Opening Google Maps in ' + (remainingMs / 1000).toFixed(1) + 's...';
+              } else {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+              }
+            }, 100);
+
+            redirectTimer = setTimeout(function () {
+              clearRedirectTimers();
+              window.location.href = REVIEW_URL;
+            }, REDIRECT_DELAY_MS);
+          } else {
+            els.toastText.textContent = 'Copied to clipboard!';
+            els.toastOpenNow.style.display = 'inline-block';
+            els.toastCancelBtn.textContent = 'Close';
+            els.toastWrap.classList.add('visible');
+
+            redirectTimer = setTimeout(function () {
+              els.toastWrap.classList.remove('visible');
+            }, 2600);
+          }
+        });
+      }
+
+      // =======================================================================
+      // Event Listeners
+      // =======================================================================
+      els.reviewBody.addEventListener('click', function () {
+        if (!isEditing) {
+          triggerCopy(els.autoRedirectToggle.checked);
+        }
+      });
+
+      els.reviewBody.addEventListener('keydown', function (e) {
+        if (!isEditing && e.key === 'Enter') {
+          e.preventDefault();
+          triggerCopy(els.autoRedirectToggle.checked);
+        }
+      });
+
+      els.copyRedirectBtn.addEventListener('click', function () {
+        triggerCopy(els.autoRedirectToggle.checked);
+      });
+
+      els.copyOnlyBtn.addEventListener('click', function () {
+        triggerCopy(false);
+      });
+
+      els.generateBtn.addEventListener('click', function () {
+        clearRedirectTimers();
+        els.toastWrap.classList.remove('visible');
+        displayNewReview(true);
+      });
+
+      els.toastCancelBtn.addEventListener('click', function () {
+        clearRedirectTimers();
+        els.toastWrap.classList.remove('visible');
+      });
+
+      // Focus Filter Pills
+      els.focusPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          els.focusPills.forEach(function (p) { p.classList.remove('active'); });
+          pill.classList.add('active');
+          currentFocus = pill.getAttribute('data-focus') || 'Any';
+          displayNewReview(true);
+        });
+      });
+
+      // Length Selector
+      els.lengthBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          els.lengthBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          currentLength = btn.getAttribute('data-length') || 'any';
+          displayNewReview(true);
+        });
+      });
+
+      // Keyboard Shortcuts (R or Space when not typing)
+      document.addEventListener('keydown', function (e) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (isEditing || tag === 'textarea' || tag === 'input') return;
+
+        if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          clearRedirectTimers();
+          els.toastWrap.classList.remove('visible');
+          displayNewReview(true);
+        } else if (e.code === 'Space' && tag !== 'button' && tag !== 'a') {
+          e.preventDefault();
+          clearRedirectTimers();
+          els.toastWrap.classList.remove('visible');
+          displayNewReview(true);
+        } else if (e.key === 'Escape') {
+          clearRedirectTimers();
+          els.toastWrap.classList.remove('visible');
+        }
+      });
+
+      // Initial Generation on Load
+      displayNewReview(false);
+    })();
+  </script>
+</body>
+</html>
